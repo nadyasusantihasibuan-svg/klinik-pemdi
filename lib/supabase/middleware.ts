@@ -63,27 +63,37 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  if (
-    request.nextUrl.pathname !== "/" && request.nextUrl.pathname !== "/coba" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
-    && !request.nextUrl.pathname.includes("/api")
-    
-    && !request.nextUrl.pathname.startsWith("/api")
-    && !request.nextUrl.pathname.includes("/konsultasi-form")
-  && !request.nextUrl.pathname.includes("/ticket")
-    && !request.nextUrl.pathname.includes("/ticket-cek")
-    && !request.nextUrl.pathname.includes("/ticket-sukses")
-    && !request.nextUrl.pathname.includes("/ticket-status")
 
+  const pathname = request.nextUrl.pathname;
 
-  ) {
-    // no user, potentially respond by redirecting the user to the login page
+  const publicRoutes = [
+    "/",
+    "/coba",
+    "/faq",
+    "/privacy",
+    "/standar-pelayanan",
+    "/auth",
+    "/login",
+    "/access-denied",
+    "/konsultasi-form",
+    "/ticket",
+    "/ticket-cek",
+    "/ticket-sukses",
+    "/ticket-status",
+  ];
+
+  const isPublicRoute = publicRoutes.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+
+  const isApiRoute = pathname.startsWith("/api");
+
+  if (!user && !isPublicRoute && !isApiRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
   }
+
 
   // Check if user is trying to access admin routes
   if (user && request.nextUrl.pathname.startsWith("/admin")) {
@@ -93,9 +103,9 @@ export async function updateSession(request: NextRequest) {
       .select("role")
       .eq("id", user.sub)
       .single();
-      
 
-    
+
+
     if (error) {
       console.error('Error fetching profile:', error);
     }
@@ -109,7 +119,7 @@ export async function updateSession(request: NextRequest) {
 
     // Additional check for specific admin routes that require superadmin access
     const restrictedAdminPaths = ["/admin/users", "/admin/contexts", "/admin/whatsapp-services"];
-    const isRestrictedPath = restrictedAdminPaths.some(path => 
+    const isRestrictedPath = restrictedAdminPaths.some(path =>
       request.nextUrl.pathname.startsWith(path)
     );
 

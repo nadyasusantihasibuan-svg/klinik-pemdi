@@ -58,7 +58,7 @@ export function YoutubeSharingSession() {
     return (
         <section
             id="sharing-session"
-            className="bg-background py-8 md:py-10"
+            className="bg-muted/30 pt-8 pb-12 md:pt-10 md:pb-20"
         >
             <div className="container mx-auto px-4">
                 <div className="mx-auto mb-8 max-w-2xl text-center">
@@ -67,7 +67,10 @@ export function YoutubeSharingSession() {
                     </p>
 
                     <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-                        Sharing Session Klinik Pemdi
+                        Sharing Session{" "}
+                        <span className="text-primary">
+                            Klinik Pemdi
+                        </span>
                     </h2>
 
                     <p className="mt-4 text-muted-foreground">
@@ -113,7 +116,7 @@ export function YoutubeSharingSession() {
                         <Carousel
                             opts={{
                                 align: "start",
-                                loop: videos.length > 3,
+                                loop: false,
                             }}
                             className="mx-auto w-full px-4"
                         >

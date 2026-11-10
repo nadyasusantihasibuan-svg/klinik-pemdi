@@ -206,8 +206,8 @@ export default function PrivacyPage() {
                         }}
                     />
 
-                    <div className="mx-auto max-w-7xl px-4 pt-4 pb-14 sm:px-6 sm:pt-6 sm:pb-18 lg:px-8 lg:pt-8 lg:pb-20">
-                        <div className="max-w-3xl">
+                    <div className="mx-auto max-w-7xl px-4 pt-4 pb-10 sm:px-6 sm:pt-6 sm:pb-14 lg:px-8 lg:pt-8 lg:pb-12">
+                        <div className="max-w-7xl">
                             <Link
                                 href="/#footer"
                                 className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D9E8F5] bg-white/90 px-4 py-2 text-sm font-medium text-[#0878BE] shadow-sm transition-colors hover:bg-[#EAF5FC] hover:text-[#003867]"

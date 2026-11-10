@@ -1,4 +1,6 @@
+"use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/landing/footer";
 import {
@@ -154,6 +156,17 @@ function FAQHeader() {
 }
 
 export default function FAQPage() {
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const filteredFaqs = faqs.filter((faq) => {
+        const keyword = searchQuery.toLowerCase().trim();
+
+        return (
+            faq.question.toLowerCase().includes(keyword) ||
+            faq.answer.toLowerCase().includes(keyword)
+        );
+    });
+
     return (
         <>
             <FAQHeader />
@@ -184,7 +197,7 @@ export default function FAQPage() {
                     />
 
                     <div className="mx-auto max-w-7xl px-4 pt-4 pb-10 sm:px-6 sm:pt-6 sm:pb-14 lg:px-8 lg:pt-8 lg:pb-16">
-                        <div className="max-w-3xl">
+                        <div className="max-w-7xl">
                             {/* Tombol Kembali di atas Pusat Bantuan */}
                             <Link
                                 href="/#footer"
@@ -232,31 +245,147 @@ export default function FAQPage() {
                 </section>
 
                 {/* Daftar pertanyaan */}
-                <section className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-                    <div className="mx-auto max-w-7xl rounded-2xl border border-[#D9E8F5] bg-white p-4 sm:p-6 lg:p-8">
-                        <Accordion
-                            type="single"
-                            collapsible
-                            className="w-full"
-                        >
-                            {faqs.map((faq, index) => (
-                                <AccordionItem
-                                    key={faq.question}
-                                    value={`faq-${index}`}
-                                    className="mb-3 rounded-xl border border-[#D8E5F2] px-4 last:mb-0 sm:px-6"
-                                >
-                                    <AccordionTrigger className="gap-4 py-5 text-left text-sm font-semibold text-[#06477F] hover:text-[#087FC1] hover:no-underline sm:text-base">
-                                        {faq.question}
-                                    </AccordionTrigger>
 
-                                    <AccordionContent className="pb-5 text-sm leading-7 text-[#5B6F85] sm:text-base">
-                                        {faq.answer}
-                                    </AccordionContent>
-                                </AccordionItem>
-                            ))}
-                        </Accordion>
+                {/* Daftar pertanyaan dan pencarian */}
+                <section className="px-4 py-10 sm:px-6 sm:py-8 lg:px-8">
+                    <div className="mx-auto max-w-7xl rounded-2xl border border-[#D9E8F5] bg-white p-4 sm:p-6 lg:p-8">
+
+                        {/* Kolom pencarian */}
+                        <div className="mb-6">
+                            <label
+                                htmlFor="faq-search"
+                                className="mb-2 block text-sm font-semibold text-[#003867]"
+                            >
+                                Cari pertanyaan
+                            </label>
+
+                            <div className="relative">
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7890A8]"
+                                >
+                                    <circle cx="11" cy="11" r="8" />
+                                    <path d="m21 21-4.35-4.35" />
+                                </svg>
+
+                                <input
+                                    id="faq-search"
+                                    type="search"
+                                    value={searchQuery}
+                                    onChange={(event) =>
+                                        setSearchQuery(event.target.value)
+                                    }
+                                    placeholder="Ketik kata kunci.."
+                                    className="w-full rounded-xl border border-[#D9E8F5] bg-[#F8FBFE] py-3 pl-12 pr-12 text-sm text-[#003867] outline-none transition placeholder:text-[#7890A8] focus:border-[#0878BE] focus:ring-2 focus:ring-[#0878BE]/15"
+                                />
+
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery("")}
+                                        aria-label="Hapus pencarian"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#7890A8] transition hover:bg-[#EAF5FC] hover:text-[#003867]"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M18 6 6 18" />
+                                            <path d="m6 6 12 12" />
+                                        </svg>
+                                    </button>
+                                )}
+                            </div>
+
+                            <p className="mt-2 text-xs text-[#7890A8]">
+                                {searchQuery.trim()
+                                    ? `${filteredFaqs.length} pertanyaan ditemukan`
+                                    : `${faqs.length} pertanyaan tersedia`}
+                            </p>
+                        </div>
+
+                        {/* Hasil pencarian */}
+                        {filteredFaqs.length > 0 ? (
+                            <Accordion
+                                key={searchQuery.trim().toLowerCase()}
+                                type="single"
+                                collapsible
+                                className="w-full"
+                            >
+                                {filteredFaqs.map((faq, index) => (
+                                    <AccordionItem
+                                        key={faq.question}
+                                        value={`faq-${index}`}
+                                        className="mb-3 rounded-xl border border-[#D8E5F2] px-4 last:mb-0 sm:px-6"
+                                    >
+                                        <AccordionTrigger className="gap-4 py-5 text-left text-sm font-semibold text-[#06477F] hover:text-[#087FC1] hover:no-underline sm:text-base">
+                                            {faq.question}
+                                        </AccordionTrigger>
+
+                                        <AccordionContent className="pb-5 text-sm leading-7 text-[#5B6F85] sm:text-base">
+                                            {faq.answer}
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                        ) : (
+                            <div className="rounded-xl border border-dashed border-[#B9D4E9] bg-[#F8FBFE] px-5 py-12 text-center">
+                                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF5FC] text-[#0878BE]">
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="11" cy="11" r="8" />
+                                        <path d="m21 21-4.35-4.35" />
+                                    </svg>
+                                </div>
+
+                                <h2 className="text-base font-semibold text-[#003867]">
+                                    Pertanyaan Tidak Ditemukan
+                                </h2>
+
+                                <p className="mt-2 text-sm leading-6 text-[#58769A]">
+                                    Maaf, tidak ada pertanyaan yang cocok dengan kata kunci
+                                    tersebut. Coba gunakan kata kunci lain.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery("")}
+                                    className="mt-4 rounded-full bg-[#0878BE] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#003867]"
+                                >
+                                    Tampilkan Semua FAQ
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </section>
+
             </main>
 
             <Footer />

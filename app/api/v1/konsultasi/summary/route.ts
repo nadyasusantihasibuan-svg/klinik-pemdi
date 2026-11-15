@@ -205,7 +205,7 @@ export async function GET(request: NextRequest) {
 
 		// 4. Monthly trend - adjust based on date filter
 		let monthlyStats: Record<string, number> = {};
-		let monthlyTrend: Array<{ month: string; monthName: string; count: number }> = [];
+		const monthlyTrend: Array<{ month: string; monthName: string; count: number }> = [];
 
 		if (startDate && endDate) {
 			// If date range is selected, generate monthly trend for that range

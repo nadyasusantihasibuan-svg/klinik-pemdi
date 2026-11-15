@@ -1,5 +1,6 @@
 "use client";
 
+import type { Table as TanstackTable } from "@tanstack/react-table";
 import React, { useEffect } from "react";
 import { z } from "zod";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -241,7 +242,7 @@ function SearchFilter({
 }
 
 // Category Filter Component
-function CategoryFilter({ table }: { table: any }) {
+function CategoryFilter<TData>({ table }: { table: TanstackTable<TData> }) {
 	const categoryOptions: FilterOption[] = [
 		{
 			value: "tata kelola",
@@ -351,7 +352,7 @@ function CategoryFilter({ table }: { table: any }) {
 }
 
 // Status Filter Component
-function StatusFilter({ table }: { table: any }) {
+function StatusFilter<TData>({ table }: { table: TanstackTable<TData> }) {
 	const statusOptions: FilterOption[] = [
 		{ value: "new", label: "New", icon: <ClockIcon className="size-4" /> },
 		{
@@ -470,7 +471,7 @@ function StatusFilter({ table }: { table: any }) {
 }
 
 // Unit Filter Component
-function UnitFilter({ table }: { table: any }) {
+function UnitFilter<TData>({ table }: { table: TanstackTable<TData> }) {
 	const { unitList } = useData();
 	const unitFilter =
 		(table.getColumn("units")?.getFilterValue() as number[]) ?? [];
@@ -562,12 +563,12 @@ function UnitFilter({ table }: { table: any }) {
 }
 
 // Filter Summary Component
-function FilterSummary({
+function FilterSummary<TData>({
 	table,
 	globalFilter,
 	setGlobalFilter,
 }: {
-	table: any;
+	table: TanstackTable<TData>;
 	globalFilter: string;
 	setGlobalFilter: (value: string) => void;
 }) {
@@ -595,7 +596,7 @@ function FilterSummary({
 			{globalFilter && (
 				<Badge variant="outline" className="gap-1">
 					<SearchIcon className="size-3" />
-					Pencarian: "{globalFilter}"
+					Pencarian: &quot;{globalFilter}&quot;
 					<Button
 						variant="ghost"
 						size="sm"
@@ -656,14 +657,14 @@ function FilterSummary({
 }
 
 // Combined Filter Bar Component
-function FilterBar({
+function FilterBar<TData>({
 	table,
 	globalFilter,
 	setGlobalFilter,
 	totalCount,
 	loading,
 }: {
-	table: any;
+	table: TanstackTable<TData>;
 	globalFilter: string;
 	setGlobalFilter: (value: string) => void;
 	totalCount: number;
@@ -1212,8 +1213,8 @@ function UraianKebutuhanDisplay({
 			<div className="flex items-center justify-between w-full">
 				<span
 					className={`text-xs px-2 py-1 rounded-full font-medium ${currentSolusi
-							? "bg-green-100 text-green-700"
-							: "bg-yellow-100 text-yellow-700"
+						? "bg-green-100 text-green-700"
+						: "bg-yellow-100 text-yellow-700"
 						}`}
 				>
 					{currentSolusi ? "Sudah Ada Solusi" : "Belum Ada Solusi"}
@@ -1229,8 +1230,8 @@ function UraianKebutuhanDisplay({
 					>
 						<div
 							className={`text-sm text-muted-foreground leading-relaxed ${isExpanded
-									? "whitespace-pre-wrap break-words"
-									: "line-clamp-3"
+								? "whitespace-pre-wrap break-words"
+								: "line-clamp-3"
 								}`}
 						>
 							{uraianKebutuhan}
@@ -1404,8 +1405,8 @@ function SolusiEditor({
 			{/* STATUS */}
 			<span
 				className={`text-xs px-2 py-1 rounded-full font-medium ${currentSolusi
-						? "bg-green-100 text-green-700"
-						: "bg-yellow-100 text-yellow-700"
+					? "bg-green-100 text-green-700"
+					: "bg-yellow-100 text-yellow-700"
 					}`}
 			>
 				{currentSolusi ? "Sudah Ada Solusi" : "Belum Ada Solusi"}
@@ -1833,6 +1834,43 @@ function CopyTicketButton({ ticket }: { ticket: string }) {
 	);
 }
 
+function UraianKebutuhanCell({ text }: { text?: string | null }) {
+	const [isExpanded, setIsExpanded] = React.useState(false);
+	const shouldTruncate = !!text && text.length > 100;
+
+	return (
+		<div className="max-w-[240px] w-full">
+			{text ? (
+				<div className="flex flex-col items-start gap-2">
+					<button
+						type="button"
+						onClick={() => setIsExpanded(!isExpanded)}
+						className="text-left hover:bg-muted/30 rounded px-2 py-1 transition-colors w-full group"
+					>
+						<div
+							className={`text-sm text-muted-foreground leading-relaxed transition-all duration-200 ${isExpanded
+								? "whitespace-pre-wrap break-words"
+								: "line-clamp-3"
+								}`}
+						>
+							{text}
+						</div>
+						{shouldTruncate && !isExpanded && (
+							<div className="text-xs text-blue-600 group-hover:text-blue-800 mt-1 font-medium">
+								Klik untuk lihat selengkapnya
+							</div>
+						)}
+					</button>
+				</div>
+			) : (
+				<span className="text-muted-foreground text-sm flex items-center gap-1">
+					Belum ada uraian kebutuhan
+				</span>
+			)}
+		</div>
+	);
+}
+
 const columns: ColumnDef<KonsultasiData>[] = [
 	{
 		id: "drag",
@@ -1982,43 +2020,10 @@ const columns: ColumnDef<KonsultasiData>[] = [
 	{
 		accessorKey: "uraian_kebutuhan_konsultasi",
 		header: "Uraian Kebutuhan",
-		size: 240, // Set fixed width for uraian kebutuhan column
-		cell: ({ row }) => {
-			const [isExpanded, setIsExpanded] = React.useState(false);
-			const uraianText = row.original.uraian_kebutuhan_konsultasi;
-			const shouldTruncate = uraianText && uraianText.length > 100;
-
-			return (
-				<div className="max-w-[240px] w-full">
-					{uraianText ? (
-						<div className="flex flex-col items-start gap-2">
-							<button
-								onClick={() => setIsExpanded(!isExpanded)}
-								className="text-left hover:bg-muted/30 rounded px-2 py-1 transition-colors w-full group"
-							>
-								<div
-									className={`text-sm text-muted-foreground leading-relaxed transition-all duration-200 ${isExpanded
-										? "whitespace-pre-wrap break-words"
-										: "line-clamp-3"
-										}`}
-								>
-									{uraianText}
-								</div>
-								{shouldTruncate && !isExpanded && (
-									<div className="text-xs text-blue-600 group-hover:text-blue-800 mt-1 font-medium">
-										Klik untuk lihat selengkapnya
-									</div>
-								)}
-							</button>
-						</div>
-					) : (
-						<span className="text-muted-foreground text-sm flex items-center gap-1">
-							Belum ada uraian kebutuhan
-						</span>
-					)}
-				</div>
-			);
-		},
+		size: 240,
+		cell: ({ row }) => (
+			<UraianKebutuhanCell text={row.original.uraian_kebutuhan_konsultasi} />
+		),
 	},
 	{
 		accessorKey: "units",
@@ -2151,17 +2156,17 @@ const createColumns = (
 			),
 		},
 		...columns.slice(6, 7), // skor_indeks_spbe
+
 		{
 			accessorKey: "uraian_kebutuhan_konsultasi",
 			header: "Uraian Kebutuhan",
-			size: 240, // Set fixed width for uraian kebutuhan column
+			size: 240,
 			cell: ({ row }) => (
 				<UraianKebutuhanDisplay
 					konsultasiId={row.original.id}
 					uraianKebutuhan={row.original.uraian_kebutuhan_konsultasi}
 					currentSolusi={row.original.solusi}
 					onSolusiUpdate={(newSolusi) => {
-						// Update local data state for solusi
 						setData((prevData) =>
 							prevData.map((item) =>
 								item.id === row.original.id

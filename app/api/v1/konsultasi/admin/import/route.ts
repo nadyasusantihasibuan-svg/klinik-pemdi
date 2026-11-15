@@ -189,7 +189,7 @@ export async function POST(request: NextRequest) {
         const validKategori = ['tata kelola', 'infrastruktur', 'aplikasi', 'keamanan informasi', 'sdm'];
         const validStatus = ['new', 'on process', 'ready to send', 'konsultasi zoom', 'done', 'fu pertanyaan', 'cancel'];
 
-        let kategori = row.kategori?.toLowerCase().trim() || 'tata kelola';
+        const kategori = row.kategori?.toLowerCase().trim() || 'tata kelola';
         
         // Validate kategori
         if (kategori && !validKategori.includes(kategori)) {

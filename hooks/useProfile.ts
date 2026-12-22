@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { profileAPI, ProfileHelpers } from '@/lib/profile-api';
 import type { UserWithProfile, ProfileFormData } from '@/types/profile';
 
@@ -7,22 +7,22 @@ export function useProfile(userId?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      
-      const result = userId 
+
+      const result = userId
         ? await profileAPI.getUserProfile(userId)
         : await profileAPI.getCurrentUserProfile();
-      
+
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch profile');
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
   const updateProfile = async (profileData: ProfileFormData) => {
     try {
@@ -39,7 +39,7 @@ export function useProfile(userId?: string) {
 
   useEffect(() => {
     fetchProfile();
-  }, [userId]);
+  }, [fetchProfile]);
 
   return {
     data,
@@ -63,7 +63,7 @@ export function useProfileForm(initialData?: ProfileFormData) {
       [field]: value
     }));
     setIsDirty(true);
-    
+
     // Clear validation errors when user types
     if (validationErrors.length > 0) {
       setValidationErrors([]);

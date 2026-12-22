@@ -1,8 +1,8 @@
 // hooks/useUsers.ts
 'use client';
 
-import { useState, useEffect } from 'react';
-import { UsersAPI, User, CreateUserData, UpdateUserData, UsersResponse } from '@/lib/users-api';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { UsersAPI, User, CreateUserData, UpdateUserData } from '@/lib/users-api';
 
 export function useUsers(initialPage = 1, initialLimit = 10) {
   const [users, setUsers] = useState<User[]>([]);
@@ -16,22 +16,45 @@ export function useUsers(initialPage = 1, initialLimit = 10) {
   });
   const [search, setSearch] = useState('');
 
-  const fetchUsers = async (page = pagination.page, limit = pagination.limit, searchTerm = search) => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      const response = await UsersAPI.getUsers(page, limit, searchTerm);
-      
-      setUsers(response.data);
-      setPagination(response.pagination);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch users');
-      console.error('Error fetching users:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Menyimpan nilai terbaru agar fetchUsers tetap stabil (tidak dibuat ulang tiap render)
+  const latestRef = useRef({
+    page: initialPage,
+    limit: initialLimit,
+    search: ''
+  });
+
+  useEffect(() => {
+    latestRef.current = {
+      page: pagination.page,
+      limit: pagination.limit,
+      search
+    };
+  }, [pagination.page, pagination.limit, search]);
+
+  const fetchUsers = useCallback(
+    async (page?: number, limit?: number, searchTerm?: string) => {
+      const current = latestRef.current;
+      const pageValue = page ?? current.page;
+      const limitValue = limit ?? current.limit;
+      const searchValue = searchTerm ?? current.search;
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await UsersAPI.getUsers(pageValue, limitValue, searchValue);
+
+        setUsers(response.data);
+        setPagination(response.pagination);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to fetch users');
+        console.error('Error fetching users:', err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
   const createUser = async (userData: CreateUserData) => {
     try {
@@ -94,7 +117,7 @@ export function useUsers(initialPage = 1, initialLimit = 10) {
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   return {
     users,
@@ -117,11 +140,11 @@ export function useUser(id: string | null) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchUser = async (userId: string) => {
+  const fetchUser = useCallback(async (userId: string) => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await UsersAPI.getUser(userId);
       setUser(response.data);
     } catch (err) {
@@ -130,7 +153,7 @@ export function useUser(id: string | null) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (id) {
@@ -138,7 +161,7 @@ export function useUser(id: string | null) {
     } else {
       setUser(null);
     }
-  }, [id]);
+  }, [id, fetchUser]);
 
   return {
     user,

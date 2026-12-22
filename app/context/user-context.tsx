@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, usePathname } from 'next/navigation'
 
@@ -33,7 +33,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  const fetchUserData = async () => {
+  const pathnameRef = useRef(pathname)
+
+  useEffect(() => {
+    pathnameRef.current = pathname
+  }, [pathname])
+
+  const fetchUserData = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -53,7 +59,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Check first login status
-      if (user.user_metadata?.is_first_login === true && pathname !== '/update-password') {
+      if (user.user_metadata?.is_first_login === true && pathnameRef.current !== '/update-password') {
         router.replace('/update-password');
         // Stop loading the dashboard contexts, wait for redirect
         return;
@@ -85,11 +91,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           const units: UserUnit[] = result.data.units || []
           setUserUnits(units)
 
-
           // Check if user has superadmin unit (unit_id = 1)
           const isUserSuperAdmin = units.some((unit: UserUnit) => unit.unit_id === 1)
           setIsSuperAdmin(isUserSuperAdmin)
-
         }
       } else {
         console.error('Failed to fetch user units')
@@ -106,11 +110,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [router])
 
   useEffect(() => {
     fetchUserData()
-  }, [])
+  }, [fetchUserData])
 
   const contextValue: UserContextType = {
     userUnits,

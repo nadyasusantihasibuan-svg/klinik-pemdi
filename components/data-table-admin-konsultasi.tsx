@@ -2715,7 +2715,7 @@ export function DataTableAdminKonsultasi({
 				initialLoadRef.current = false;
 			}
 		},
-		[pagination, sorting, columnFilters, globalFilter, isSuperAdmin, userLoading, updateURLParamsStable]
+		[pagination, sorting, columnFilters, globalFilter, isAdmin, isSuperAdmin, userLoading]
 	);
 
 	// Initial load effect
